@@ -5,7 +5,7 @@ Stack: Node.js, Express, JWT, bcrypt, dotenv, Socket.IO, MongoDB (mongoose).
 ## Run
 1. Start MongoDB locally 
 2. `npm install express jsonwebtoken bcrypt dotenv socket.io mongoose`
-3. Edit `.env` (set a real `JWT_SECRET`).
+3. Edit `.env` .
 4. `node server.js`  -> http://localhost:5000
 
 ## API
