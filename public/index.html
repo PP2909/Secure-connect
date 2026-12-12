@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><title>Secure Connect Chat</title>
+<style>
+  body{font-family:system-ui,sans-serif;max-width:600px;margin:30px auto;padding:0 12px}
+  #log{border:1px solid #ccc;height:280px;overflow:auto;padding:8px;margin:10px 0}
+  input{padding:6px} .sys{color:#888}
+</style>
+</head>
+<body>
+<h2>Secure Connect Chat</h2>
+<div id="auth">
+  <input id="email" placeholder="email"> <input id="password" type="password" placeholder="password">
+  <button onclick="login()">Login & Connect</button>
+</div>
+<div id="chat" hidden>
+  <input id="room" value="general" size="10"> <button onclick="join()">Join room</button>
+  <div id="log"></div>
+  <input id="msg" placeholder="message" size="40"> <button onclick="send()">Send</button>
+</div>
+<script src="/socket.io/socket.io.js"></script>
+<script>
+let socket;
+const $ = (id) => document.getElementById(id);
+const add = (t, c) => { const d = document.createElement('div'); d.textContent = t; if (c) d.className = c; $('log').append(d); $('log').scrollTop = 1e9; };
+
+async function login() {
+  const r = await fetch('/api/auth/login', { method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({ email:$('email').value, password:$('password').value }) });
+  const data = await r.json();
+  if (!r.ok) return alert(data.message);
+  socket = io({ auth: { token: data.token } });
+  socket.on('connect_error', (e) => alert(e.message));
+  socket.on('system', (m) => add(m.text, 'sys'));
+  socket.on('chatMessage', (m) => add(`[${m.room}] ${m.user}: ${m.text}`));
+  $('auth').hidden = true; $('chat').hidden = false;
+}
+const join = () => socket.emit('joinRoom', $('room').value);
+const send = () => { socket.emit('chatMessage', { room: $('room').value, text: $('msg').value }); $('msg').value = ''; };
+</script>
+</body>
+</html>
